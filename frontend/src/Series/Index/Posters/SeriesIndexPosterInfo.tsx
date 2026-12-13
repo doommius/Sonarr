@@ -14,6 +14,7 @@ import styles from './SeriesIndexPosterInfo.module.css';
 interface SeriesIndexPosterInfoProps {
   originalCountry?: string;
   originalLanguage?: Language;
+  wantedLanguageNames?: string;
   network?: string;
   showQualityProfile: boolean;
   qualityProfile?: QualityProfileModel;
@@ -36,6 +37,7 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
   const {
     originalCountry,
     originalLanguage,
+    wantedLanguageNames,
     network,
     qualityProfile,
     showQualityProfile,
@@ -76,6 +78,14 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     return (
       <div className={styles.info} title={translate('OriginalLanguage')}>
         {originalLanguage.name}
+      </div>
+    );
+  }
+
+  if (sortKey === 'wantedLanguages' && !!wantedLanguageNames) {
+    return (
+      <div className={styles.info} title={translate('WantedLanguages')}>
+        {wantedLanguageNames}
       </div>
     );
   }

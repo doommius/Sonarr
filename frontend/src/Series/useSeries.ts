@@ -18,6 +18,10 @@ import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import translate from 'Utilities/String/translate';
+import {
+  getWantedLanguageNames,
+  getWantedLanguages,
+} from './getWantedLanguages';
 import Series, { Season, Statistics } from './Series';
 import { useSeriesOptions } from './seriesOptionsStore';
 
@@ -172,6 +176,10 @@ const SORT_PREDICATES = {
     return language?.name ?? '';
   },
 
+  wantedLanguages: (item: Series, _: SortDirection) => {
+    return getWantedLanguageNames(item);
+  },
+
   seasonType: (item: Series, _: SortDirection) => {
     const { seasonType, seasonTypes } = item;
 
@@ -250,6 +258,12 @@ const FILTER_PREDICATES = {
     const predicate = getFilterTypePredicate(type);
     const languageName = item.originalLanguage?.name ?? '';
     return predicate(languageName, filterValue);
+  },
+
+  wantedLanguages: (item: Series, filterValue: string[], type: FilterType) => {
+    const predicate = getFilterTypePredicate(type);
+    const languageNames = getWantedLanguages(item).map((l) => l.name);
+    return predicate(languageNames, filterValue);
   },
 
   releaseGroups: (item: Series, filterValue: string[], type: FilterType) => {
@@ -529,6 +543,30 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
               name: series.originalLanguage.name,
             });
           }
+
+          return acc;
+        },
+        []
+      );
+
+      return languageList.sort(sortByProp('name'));
+    },
+  },
+  {
+    name: 'wantedLanguages',
+    label: () => translate('WantedLanguages'),
+    type: filterBuilderTypes.ARRAY,
+    optionsSelector: function (items: ReadonlyArray<Series>) {
+      const languageList = items.reduce<FilterBuilderTag<string, string>[]>(
+        (acc, series) => {
+          getWantedLanguages(series).forEach((language) => {
+            if (!acc.some((l) => l.id === language.name)) {
+              acc.push({
+                id: language.name,
+                name: language.name,
+              });
+            }
+          });
 
           return acc;
         },

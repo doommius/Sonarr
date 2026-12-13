@@ -120,7 +120,7 @@ namespace Sonarr.Api.V3.Series
                        SeasonTypes = model.SeasonTypes.ToResource(),
                        Year = model.Year,
                        OriginalLanguage = model.OriginalLanguage,
-                       WantedLanguages = model.WantedLanguages,
+                       WantedLanguages = model.WantedLanguages ?? new List<Language>(),
 
                        Path = model.Path,
                        PendingPath = model.PendingPath,

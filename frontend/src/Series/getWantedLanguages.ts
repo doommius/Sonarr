@@ -33,3 +33,10 @@ export function getWantedLanguageNames(
     .map((language) => language.name)
     .join(', ');
 }
+
+// Language slots (one file per language) are only on with two or more wanted languages
+export function isMultiLanguage(
+  series: Pick<Series, 'wantedLanguages' | 'originalLanguage'>
+): boolean {
+  return getWantedLanguages(series).length > 1;
+}

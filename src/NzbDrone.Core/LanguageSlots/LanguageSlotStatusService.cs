@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Languages;
@@ -20,9 +21,20 @@ namespace NzbDrone.Core.LanguageSlots
         public List<int> EpisodeIds { get; set; } = new();
     }
 
+    // Episode counts for one wanted language in one season, the slot version of the season's EpisodeFileCount/EpisodeCount
+    public class LanguageSlotStatistics
+    {
+        public int SeasonNumber { get; set; }
+        public Language Language { get; set; }
+        public int EpisodeFileCount { get; set; }
+        public int EpisodeCount { get; set; }
+    }
+
     public interface ILanguageSlotStatusService
     {
         Dictionary<int, LanguageSlotStatus> GetStatus(Series series, List<Episode> episodes);
+        List<LanguageSlotStatistics> GetStatistics(Series series);
+        Dictionary<int, List<LanguageSlotStatistics>> GetStatistics();
         List<int> GetEpisodeIdsWithMissingSlots();
         LanguageSlotCutoff GetCutoffUnmet(List<QualitiesBelowCutoff> qualitiesBelowCutoff);
     }
@@ -74,6 +86,56 @@ namespace NzbDrone.Core.LanguageSlots
             }
 
             return result;
+        }
+
+        // Per season and wanted language: episodes with a file for that language and the episodes counted for it,
+        // counted like the season statistics (monitored and aired, or with a file for that language).
+        public List<LanguageSlotStatistics> GetStatistics(Series series)
+        {
+            var result = new List<LanguageSlotStatistics>();
+
+            if (series == null || !series.IsMultiLanguage())
+            {
+                return result;
+            }
+
+            var wanted = LanguageSlotHelper.GetWantedLanguages(series);
+            var episodes = _episodeRepository.GetEpisodes(series.Id);
+            var status = GetStatus(series, episodes);
+            var now = DateTime.UtcNow;
+
+            foreach (var season in episodes.GroupBy(e => e.SeasonNumber).OrderBy(g => g.Key))
+            {
+                foreach (var language in wanted)
+                {
+                    var stats = new LanguageSlotStatistics { SeasonNumber = season.Key, Language = language };
+
+                    foreach (var episode in season)
+                    {
+                        var filled = status.TryGetValue(episode.Id, out var episodeStatus) && episodeStatus.Filled.Contains(language);
+                        var aired = episode.AirDateUtc.HasValue && episode.AirDateUtc.Value <= now;
+
+                        if (filled)
+                        {
+                            stats.EpisodeFileCount++;
+                        }
+
+                        if (filled || (episode.Monitored && aired))
+                        {
+                            stats.EpisodeCount++;
+                        }
+                    }
+
+                    result.Add(stats);
+                }
+            }
+
+            return result;
+        }
+
+        public Dictionary<int, List<LanguageSlotStatistics>> GetStatistics()
+        {
+            return GetMultiLanguageSeries().ToDictionary(s => s.Id, GetStatistics);
         }
 
         // Episodes that have a (primary) file but miss a file for at least one wanted language.

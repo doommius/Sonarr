@@ -91,7 +91,7 @@ public static class SeriesResourceMapper
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
-            WantedLanguages = model.WantedLanguages,
+            WantedLanguages = model.WantedLanguages ?? new List<Language>(),
             Path = model.Path,
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,

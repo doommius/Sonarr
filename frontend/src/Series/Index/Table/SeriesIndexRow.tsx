@@ -357,6 +357,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                 episodeCount={episodeCount}
                 episodeFileCount={episodeFileCount}
                 totalEpisodeCount={totalEpisodeCount}
+                languageSlots={statistics.languageSlots}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -382,6 +383,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                 episodeCount={seasonStatistics.episodeCount}
                 episodeFileCount={seasonStatistics.episodeFileCount}
                 totalEpisodeCount={seasonStatistics.totalEpisodeCount}
+                languageSlots={seasonStatistics.languageSlots}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}

@@ -2280,6 +2280,7 @@
   "SeriesDetailsGoTo": "Go to {title}",
   "SeriesDetailsNoEpisodeFiles": "No episode files",
   "SeriesDetailsOneEpisodeFile": "1 episode file",
+  "SeriesDetailsOriginalLanguage": "Original: {language}",
   "SeriesDetailsRuntime": "{runtime} Minutes",
   "SeriesEditRootFolderHelpText": "Moving series to the same root folder can be used to rename series folders to match updated title or naming format",
   "SeriesEditor": "Series Editor",

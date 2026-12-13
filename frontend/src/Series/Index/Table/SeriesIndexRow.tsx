@@ -14,6 +14,7 @@ import getReleaseTypeName from 'Episode/getReleaseTypeName';
 import useCountryName from 'Internationalization/useCountryName';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import { getWantedLanguageNames } from 'Series/getWantedLanguages';
 import { Statistics } from 'Series/Series';
 import SeriesBanner from 'Series/SeriesBanner';
 import SeriesMovePending from 'Series/SeriesMovePending';
@@ -567,6 +568,14 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {language.name}
+            </VirtualTableRowCell>
+          );
+        }
+
+        if (name === 'wantedLanguages') {
+          return (
+            <VirtualTableRowCell key={name} className={styles[name]}>
+              {getWantedLanguageNames(series)}
             </VirtualTableRowCell>
           );
         }

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
@@ -107,6 +109,69 @@ namespace NzbDrone.Core.Test.LanguageSlotsTests
             var below = new List<QualitiesBelowCutoff> { new(7, new[] { Quality.SDTV.Id }) };
 
             Subject.GetCutoffUnmet(below).EpisodeIds.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_count_episode_files_per_wanted_language_and_season()
+        {
+            var aired = DateTime.UtcNow.AddDays(-7);
+
+            _episodes[0].SeasonNumber = 1;
+            _episodes[0].Monitored = true;
+            _episodes[0].AirDateUtc = aired;
+            _episodes[1].SeasonNumber = 1;
+            _episodes[1].Monitored = true;
+            _episodes[1].AirDateUtc = aired;
+            _episodes[2].SeasonNumber = 2;
+            _episodes[2].Monitored = true;
+            _episodes[2].AirDateUtc = aired;
+
+            var result = Subject.GetStatistics(_series);
+
+            result.Should().HaveCount(4);
+
+            var seasonOne = result.Where(s => s.SeasonNumber == 1).ToList();
+            seasonOne.Select(s => s.Language).Should().Equal(Language.English, Language.Danish);
+            seasonOne.Single(s => s.Language == Language.English).EpisodeFileCount.Should().Be(2);
+            seasonOne.Single(s => s.Language == Language.English).EpisodeCount.Should().Be(2);
+            seasonOne.Single(s => s.Language == Language.Danish).EpisodeFileCount.Should().Be(1);
+            seasonOne.Single(s => s.Language == Language.Danish).EpisodeCount.Should().Be(2);
+
+            var seasonTwo = result.Where(s => s.SeasonNumber == 2).ToList();
+            seasonTwo.Should().OnlyContain(s => s.EpisodeFileCount == 0 && s.EpisodeCount == 1);
+        }
+
+        [Test]
+        public void should_not_count_unmonitored_or_unaired_episodes_without_a_file_for_the_language()
+        {
+            _episodes[1].Monitored = false;
+            _episodes[1].AirDateUtc = DateTime.UtcNow.AddDays(-7);
+            _episodes[2].Monitored = true;
+            _episodes[2].AirDateUtc = DateTime.UtcNow.AddDays(7);
+
+            var result = Subject.GetStatistics(_series);
+
+            // Episode 10 has both languages, episode 11 only English (counted for English because it has the file)
+            result.Single(s => s.Language == Language.English).EpisodeCount.Should().Be(2);
+            result.Single(s => s.Language == Language.Danish).EpisodeCount.Should().Be(1);
+        }
+
+        [Test]
+        public void should_return_no_statistics_for_single_language_series()
+        {
+            _series.WantedLanguages = new List<Language> { Language.English };
+
+            Subject.GetStatistics(_series).Should().BeEmpty();
+            Subject.GetStatistics().Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_return_statistics_by_series_for_multi_language_series()
+        {
+            var result = Subject.GetStatistics();
+
+            result.Keys.Should().Equal(1);
+            result[1].Select(s => s.Language).Should().Equal(Language.English, Language.Danish);
         }
     }
 }

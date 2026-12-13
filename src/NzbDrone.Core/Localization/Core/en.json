@@ -1339,6 +1339,7 @@
   "LanguageCaption": "Set the language used throughout the interface",
   "Languages": "Languages",
   "LanguagesLoadError": "Unable to load languages",
+  "LanguageSlotProgress": "{language}: {episodeFileCount} of {episodeCount} episodes have a file",
   "Large": "Large",
   "LastDuration": "Last Duration",
   "LastExecution": "Last Execution",

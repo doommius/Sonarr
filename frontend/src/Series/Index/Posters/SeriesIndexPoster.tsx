@@ -214,6 +214,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         episodeCount={episodeCount}
         episodeFileCount={episodeFileCount}
         totalEpisodeCount={totalEpisodeCount}
+        languageSlots={statistics.languageSlots}
         width={posterWidth}
         detailedProgressBar={detailedProgressBar}
         isStandalone={false}

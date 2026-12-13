@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -21,5 +22,8 @@ namespace NzbDrone.Core.SeriesStats
         public List<ReleaseType> ReleaseTypes { get; set; }
         public List<Quality> EpisodeFileQualities { get; set; }
         public List<SeasonStatistics> SeasonStatistics { get; set; }
+
+        // Only set for series with several wanted languages, SeasonNumber is not used here
+        public List<LanguageSlotStatistics> LanguageSlots { get; set; }
     }
 }

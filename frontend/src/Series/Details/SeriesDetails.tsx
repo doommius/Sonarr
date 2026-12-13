@@ -37,8 +37,12 @@ import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
-import { getWantedLanguageNames } from 'Series/getWantedLanguages';
+import {
+  getWantedLanguageNames,
+  isMultiLanguage,
+} from 'Series/getWantedLanguages';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
+import LanguageSlotProgressLabels from 'Series/LanguageSlots/LanguageSlotProgressLabels';
 import MonitoringOptionsModal from 'Series/MonitoringOptions/MonitoringOptionsModal';
 import { Image, SeriesStatus, Statistics } from 'Series/Series';
 import SeriesGenres from 'Series/SeriesGenres';
@@ -756,6 +760,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       episodeCount={episodeCount}
                       episodeFileCount={episodeFileCount}
                     />
+
+                    {isMultiLanguage(series) ? (
+                      <LanguageSlotProgressLabels
+                        className={styles.seriesProgressLabel}
+                        monitored={monitored}
+                        languageSlots={statistics.languageSlots}
+                      />
+                    ) : null}
 
                     <Tooltip
                       accessibleLabel={translate('SizeOnDisk')}

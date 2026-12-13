@@ -195,6 +195,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             episodeCount={episodeCount}
             episodeFileCount={episodeFileCount}
             totalEpisodeCount={totalEpisodeCount}
+            languageSlots={statistics.languageSlots}
             width={posterWidth}
             detailedProgressBar={overviewOptions.detailedProgressBar}
             isStandalone={false}

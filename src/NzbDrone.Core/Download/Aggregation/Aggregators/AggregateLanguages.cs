@@ -4,6 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -76,31 +77,18 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                 languages = languages.Except(languagesToRemove).ToList();
             }
 
-            if (releaseInfo?.Title?.IsNotNullOrWhiteSpace() == true)
+            var indexerSettings = GetIndexerSettings(releaseInfo);
+
+            if (indexerSettings != null && indexerSettings.MultiLanguages.Any() && Parser.Parser.HasMultipleLanguages(releaseInfo.Title))
             {
-                IndexerDefinition indexer = null;
-
-                if (releaseInfo is { IndexerId: > 0 })
+                // Use indexer setting for Multi-languages
+                if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))
                 {
-                    indexer = _indexerFactory.Find(releaseInfo.IndexerId);
+                    languages = indexerSettings.MultiLanguages.Select(i => (Language)i).ToList();
                 }
-
-                if (indexer == null && releaseInfo.Indexer?.IsNotNullOrWhiteSpace() == true)
+                else
                 {
-                    indexer = _indexerFactory.FindByName(releaseInfo.Indexer);
-                }
-
-                if (indexer?.Settings is IIndexerSettings settings && settings.MultiLanguages.Any() && Parser.Parser.HasMultipleLanguages(releaseInfo.Title))
-                {
-                    // Use indexer setting for Multi-languages
-                    if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))
-                    {
-                        languages = settings.MultiLanguages.Select(i => (Language)i).ToList();
-                    }
-                    else
-                    {
-                        languages.AddRange(settings.MultiLanguages.Select(i => (Language)i).Except(languages).ToList());
-                    }
+                    languages.AddRange(indexerSettings.MultiLanguages.Select(i => (Language)i).Except(languages).ToList());
                 }
             }
 
@@ -109,6 +97,16 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             {
                 languages = new List<Language> { series.OriginalLanguage };
                 _logger.Debug("Language couldn't be parsed from release, fallback to series original language: {0}", series.OriginalLanguage.Name);
+            }
+
+            if (indexerSettings is NewznabSettings { ReleaseLanguages: not null } newznabSettings && newznabSettings.ReleaseLanguages.Any())
+            {
+                // Languages every release from this indexer has (e.g. an indexer searching only releases with Danish audio)
+                var releaseLanguages = newznabSettings.ReleaseLanguages.Select(i => (Language)i).Except(languages).ToList();
+
+                _logger.Debug("Adding release languages from indexer settings: {0}", string.Join(", ", releaseLanguages));
+
+                languages = languages.Except(new[] { Language.Unknown }).Concat(releaseLanguages).ToList();
             }
 
             if (languages.Contains(Language.Original))
@@ -130,6 +128,28 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             remoteEpisode.Languages = languages;
 
             return remoteEpisode;
+        }
+
+        private IIndexerSettings GetIndexerSettings(ReleaseInfo releaseInfo)
+        {
+            if (releaseInfo?.Title?.IsNotNullOrWhiteSpace() != true)
+            {
+                return null;
+            }
+
+            IndexerDefinition indexer = null;
+
+            if (releaseInfo is { IndexerId: > 0 })
+            {
+                indexer = _indexerFactory.Find(releaseInfo.IndexerId);
+            }
+
+            if (indexer == null && releaseInfo.Indexer?.IsNotNullOrWhiteSpace() == true)
+            {
+                indexer = _indexerFactory.FindByName(releaseInfo.Indexer);
+            }
+
+            return indexer?.Settings as IIndexerSettings;
         }
     }
 }

@@ -60,6 +60,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             AnimeCategories = Enumerable.Empty<int>();
             MultiLanguages = Array.Empty<int>();
             FailDownloads = Array.Empty<int>();
+            ReleaseLanguages = Array.Empty<int>();
         }
 
         [FieldDefinition(0, Label = "URL")]
@@ -90,7 +91,10 @@ namespace NzbDrone.Core.Indexers.Newznab
         [FieldDefinition(8, Type = FieldType.Select, SelectOptions = typeof(FailDownloads), Label = "IndexerSettingsFailDownloads", HelpText = "IndexerSettingsFailDownloadsHelpText")]
         public IEnumerable<int> FailDownloads { get; set; }
 
-        // Field 8 is used by TorznabSettings MinimumSeeders
+        [FieldDefinition(9, Type = FieldType.Select, SelectOptions = typeof(RealLanguageFieldConverter), Label = "IndexerSettingsReleaseLanguages", HelpText = "IndexerSettingsReleaseLanguagesHelpText")]
+        public IEnumerable<int> ReleaseLanguages { get; set; }
+
+        // Fields 10 and up are used by TorznabSettings, starting with MinimumSeeders
         // If you need to add another field here, update TorznabSettings as well and this comment
 
         public virtual NzbDroneValidationResult Validate()

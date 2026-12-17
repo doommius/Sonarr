@@ -7,6 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Download.Aggregation.Aggregators;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.TorrentRss;
+using NzbDrone.Core.Indexers.Torznab;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -387,6 +388,82 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(10), Times.Never());
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer1"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
+        }
+
+        private void GivenIndexerWithReleaseLanguages(params Language[] releaseLanguages)
+        {
+            var indexerDefinition = new IndexerDefinition
+            {
+                Id = 1,
+                Settings = new TorznabSettings { ReleaseLanguages = releaseLanguages.Select(l => l.Id).ToList() }
+            };
+
+            Mocker.GetMock<IIndexerFactory>()
+                .Setup(v => v.Find(1))
+                .Returns(indexerDefinition);
+
+            _remoteEpisode.Release.IndexerId = 1;
+        }
+
+        [Test]
+        public void should_add_indexer_release_languages_to_parsed_languages()
+        {
+            var releaseTitle = "Series.Title.S01E01.NORDiC.ENG.1080p.WEB.H264-RlsGroup";
+            GivenIndexerWithReleaseLanguages(Language.Danish);
+
+            _remoteEpisode.ParsedEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.English }, releaseTitle);
+            _remoteEpisode.Release.Title = releaseTitle;
+
+            Subject.Aggregate(_remoteEpisode).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.Danish });
+        }
+
+        [Test]
+        public void should_add_indexer_release_languages_to_original_language_when_no_language_was_parsed()
+        {
+            var releaseTitle = "Series.Title.S01E01.1080p.WEB.H264-RlsGroup";
+            GivenIndexerWithReleaseLanguages(Language.Danish);
+
+            _remoteEpisode.ParsedEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Unknown }, releaseTitle);
+            _remoteEpisode.Release.Title = releaseTitle;
+
+            Subject.Aggregate(_remoteEpisode).Languages.Should().BeEquivalentTo(new List<Language> { _series.OriginalLanguage, Language.Danish });
+        }
+
+        [Test]
+        public void should_not_duplicate_indexer_release_language_already_parsed()
+        {
+            var releaseTitle = "Series.Title.S01E01.DANiSH.1080p.WEB.H264-RlsGroup";
+            GivenIndexerWithReleaseLanguages(Language.Danish);
+
+            _remoteEpisode.ParsedEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Danish }, releaseTitle);
+            _remoteEpisode.Release.Title = releaseTitle;
+
+            Subject.Aggregate(_remoteEpisode).Languages.Should().Equal(new List<Language> { Language.Danish });
+        }
+
+        [Test]
+        public void should_add_indexer_release_languages_to_languages_provided_by_indexer()
+        {
+            var releaseTitle = "Series.Title.S01E01.1080p.WEB.H264-RlsGroup";
+            GivenIndexerWithReleaseLanguages(Language.Danish);
+
+            _remoteEpisode.ParsedEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Unknown }, releaseTitle);
+            _remoteEpisode.Release.Title = releaseTitle;
+            _remoteEpisode.Release.Languages = new List<Language> { Language.Swedish };
+
+            Subject.Aggregate(_remoteEpisode).Languages.Should().BeEquivalentTo(new List<Language> { Language.Swedish, Language.Danish });
+        }
+
+        [Test]
+        public void should_replace_original_in_indexer_release_languages_with_series_original_language()
+        {
+            var releaseTitle = "Series.Title.S01E01.DANiSH.1080p.WEB.H264-RlsGroup";
+            GivenIndexerWithReleaseLanguages(Language.Original);
+
+            _remoteEpisode.ParsedEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Danish }, releaseTitle);
+            _remoteEpisode.Release.Title = releaseTitle;
+
+            Subject.Aggregate(_remoteEpisode).Languages.Should().BeEquivalentTo(new List<Language> { Language.Danish, _series.OriginalLanguage });
         }
     }
 }

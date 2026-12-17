@@ -226,6 +226,12 @@
   flex: 0 0 130px;
 }
 
+.wantedLanguages {
+  composes: cell;
+
+  flex: 0 0 175px;
+}
+
 .seasonType {
   composes: cell;
 

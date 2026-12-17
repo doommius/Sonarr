@@ -5,6 +5,7 @@ import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import { getWantedLanguageNames } from 'Series/getWantedLanguages';
 import SeriesIndexProgressBar from 'Series/Index/ProgressBar/SeriesIndexProgressBar';
 import SeriesIndexPosterSelect from 'Series/Index/Select/SeriesIndexPosterSelect';
 import SeriesIndexActions from 'Series/Index/SeriesIndexActions';
@@ -213,6 +214,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         episodeCount={episodeCount}
         episodeFileCount={episodeFileCount}
         totalEpisodeCount={totalEpisodeCount}
+        languageSlots={statistics.languageSlots}
         width={posterWidth}
         detailedProgressBar={detailedProgressBar}
         isStandalone={false}
@@ -265,6 +267,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
       <SeriesIndexPosterInfo
         originalCountry={originalCountry}
         originalLanguage={originalLanguage}
+        wantedLanguageNames={getWantedLanguageNames(series)}
         network={network}
         previousAiring={previousAiring}
         added={added}

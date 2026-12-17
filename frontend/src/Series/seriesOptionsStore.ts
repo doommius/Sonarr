@@ -262,6 +262,12 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
+          name: 'wantedLanguages',
+          label: () => translate('WantedLanguages'),
+          isSortable: true,
+          isVisible: false,
+        },
+        {
           name: 'seasonType',
           label: () => translate('SeasonType'),
           isSortable: true,

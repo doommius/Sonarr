@@ -29,6 +29,13 @@ export interface Image {
   remoteUrl: string;
 }
 
+export interface LanguageSlotStatistics {
+  language: Language;
+  episodeFileCount: number;
+  episodeCount: number;
+  percentOfEpisodes: number;
+}
+
 export interface Statistics {
   seasonCount: number;
   episodeCount: number;
@@ -41,6 +48,8 @@ export interface Statistics {
   sizeOnDisk: number;
   totalEpisodeCount: number;
   monitoredEpisodeCount: number;
+  // Only for series with several wanted languages
+  languageSlots?: LanguageSlotStatistics[];
 }
 
 export interface Season {
@@ -99,6 +108,7 @@ interface Series extends ModelBase {
   originalCountry: string;
   originalLanguage: Language;
   language: Language;
+  wantedLanguages?: Language[];
   overview: string;
   path: string;
   pendingPath?: string;

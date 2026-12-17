@@ -14,6 +14,9 @@ public class SeasonStatisticsResource
     public int MonitoredEpisodeCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<string>? ReleaseGroups { get; set; }
+
+    // Per wanted language, only for series with several wanted languages
+    public List<LanguageSlotStatisticsResource>? LanguageSlots { get; set; }
     public List<ReleaseType>? ReleaseTypes { get; set; }
     public List<Quality>? EpisodeFileQualities { get; set; }
 
@@ -45,6 +48,7 @@ public static class SeasonStatisticsResourceMapper
             MonitoredEpisodeCount = model.MonitoredEpisodeCount,
             SizeOnDisk = model.SizeOnDisk,
             ReleaseGroups = model.ReleaseGroups,
+            LanguageSlots = model.LanguageSlots.ToResource(),
             ReleaseTypes = model.ReleaseTypes,
             EpisodeFileQualities = model.EpisodeFileQualities
         };

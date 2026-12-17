@@ -13,6 +13,9 @@ namespace Sonarr.Api.V3.Series
         public long SizeOnDisk { get; set; }
         public List<string> ReleaseGroups { get; set; }
 
+        // Per wanted language, only for series with several wanted languages
+        public List<LanguageSlotStatisticsResource> LanguageSlots { get; set; }
+
         public decimal PercentOfEpisodes
         {
             get
@@ -43,7 +46,8 @@ namespace Sonarr.Api.V3.Series
                 EpisodeCount = model.EpisodeCount,
                 TotalEpisodeCount = model.TotalEpisodeCount,
                 SizeOnDisk = model.SizeOnDisk,
-                ReleaseGroups = model.ReleaseGroups
+                ReleaseGroups = model.ReleaseGroups,
+                LanguageSlots = model.LanguageSlots.ToResource()
             };
         }
     }

@@ -37,7 +37,12 @@ import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import DeleteSeriesModal from 'Series/Delete/DeleteSeriesModal';
 import EditSeriesModal from 'Series/Edit/EditSeriesModal';
+import {
+  getWantedLanguageNames,
+  isMultiLanguage,
+} from 'Series/getWantedLanguages';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
+import LanguageSlotProgressLabels from 'Series/LanguageSlots/LanguageSlotProgressLabels';
 import MonitoringOptionsModal from 'Series/MonitoringOptions/MonitoringOptionsModal';
 import { Image, SeriesStatus, Statistics } from 'Series/Series';
 import SeriesGenres from 'Series/SeriesGenres';
@@ -453,6 +458,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
   const { episodeCount = 0, episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
 
+  const wantedLanguageNames = getWantedLanguageNames(series);
   const statusDetails = getSeriesStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastAired);
 
@@ -755,6 +761,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       episodeFileCount={episodeFileCount}
                     />
 
+                    {isMultiLanguage(series) ? (
+                      <LanguageSlotProgressLabels
+                        className={styles.seriesProgressLabel}
+                        monitored={monitored}
+                        languageSlots={statistics.languageSlots}
+                      />
+                    ) : null}
+
                     <Tooltip
                       accessibleLabel={translate('SizeOnDisk')}
                       anchor={
@@ -798,16 +812,29 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       </span>
                     </Label>
 
-                    <Label
-                      className={styles.detailsLabel}
-                      title={translate('Language')}
-                      size={sizes.LARGE}
-                      icon={icons.LANGUAGE}
-                    >
-                      <span className={styles.languageName}>
-                        {language.name}
-                      </span>
-                    </Label>
+                    {wantedLanguageNames ? (
+                      <Label
+                        className={styles.detailsLabel}
+                        title={translate('WantedLanguages')}
+                        size={sizes.LARGE}
+                        icon={icons.LANGUAGE}
+                      >
+                        <span className={styles.languageName}>
+                          {wantedLanguageNames}
+                        </span>
+                      </Label>
+                    ) : (
+                      <Label
+                        className={styles.detailsLabel}
+                        title={translate('Language')}
+                        size={sizes.LARGE}
+                        icon={icons.LANGUAGE}
+                      >
+                        <span className={styles.languageName}>
+                          {language.name}
+                        </span>
+                      </Label>
+                    )}
 
                     <Label
                       className={styles.detailsLabel}
@@ -829,7 +856,9 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                         icon={icons.LANGUAGE}
                       >
                         <span className={styles.originalLanguageName}>
-                          {originalLanguage.name}
+                          {translate('SeriesDetailsOriginalLanguage', {
+                            language: originalLanguage.name,
+                          })}
                         </span>
                       </Label>
                     ) : null}

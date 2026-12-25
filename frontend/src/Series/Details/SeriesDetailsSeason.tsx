@@ -30,7 +30,9 @@ import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageEpisodesOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
+import { isMultiLanguage } from 'Series/getWantedLanguages';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
+import LanguageSlotProgressLabels from 'Series/LanguageSlots/LanguageSlotProgressLabels';
 import SeasonInteractiveSearchModal from 'Series/Search/SeasonInteractiveSearchModal';
 import { Statistics } from 'Series/Series';
 import { useSingleSeries, useToggleSeasonMonitored } from 'Series/useSeries';
@@ -115,7 +117,9 @@ function SeriesDetailsSeason({
   onExpandPress,
 }: SeriesDetailsSeasonProps) {
   const executeCommand = useExecuteCommand();
-  const { monitored: seriesMonitored, path } = useSingleSeries(seriesId)!;
+  const series = useSingleSeries(seriesId)!;
+  const { monitored: seriesMonitored, path } = series;
+  const showLanguageSlots = isMultiLanguage(series);
   const { data: items } = useSeasonEpisodes(seriesId, seasonNumber);
 
   const { columns, sortKey, sortDirection } = useEpisodeOptions();
@@ -356,6 +360,14 @@ function SeriesDetailsSeason({
               }
               position={tooltipPositions.BOTTOM}
             />
+
+            {showLanguageSlots ? (
+              <LanguageSlotProgressLabels
+                className={styles.seasonStatsLabel}
+                monitored={monitored}
+                languageSlots={statistics.languageSlots}
+              />
+            ) : null}
 
             {sizeOnDisk ? (
               <Label

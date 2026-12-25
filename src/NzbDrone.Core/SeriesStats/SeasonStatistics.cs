@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.LanguageSlots;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -25,6 +26,9 @@ namespace NzbDrone.Core.SeriesStats
         public string ReleaseGroupsString { get; set; }
         public string ReleaseTypesString { get; set; }
         public string EpisodeFileQualitiesString { get; set; }
+
+        // Only set for series with several wanted languages
+        public List<LanguageSlotStatistics> LanguageSlots { get; set; }
 
         public DateTime? NextAiring
         {

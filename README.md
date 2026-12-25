@@ -1,3 +1,42 @@
+# Sonarr with multiple wanted languages
+
+This is a fork of [Sonarr](https://github.com/Sonarr/Sonarr) that can keep an episode in more than one language. It adds:
+
+- **Wanted Languages per series.** Pick two or more in the series' edit window, for example English and Danish.
+- **One file kept per language.** Each language is upgraded on its own and counts as missing until it has a file. A file with both languages counts for both. Series with no or one wanted language work as in normal Sonarr.
+- **Release Languages on Newznab and Torznab indexers.** For an indexer that only returns releases with certain audio languages, even when the release name doesn't say so.
+
+It follows Sonarr's `develop` branch (v5) and is rebased on it twice a week. The `multilang` branch is force-pushed each time, so use `git reset --hard origin/multilang` rather than `git pull` if you have a clone.
+
+### Before you switch
+
+**Back up your config folder first.** The fork adds its own database migration. Once it has run, you can't go back to a normal Sonarr release with the same database, only by restoring the backup. The safest way to try it is on a copy of your config folder.
+
+### Run it
+
+The Docker image is for linux/amd64:
+
+```sh
+docker run -d --name sonarr-multilang \
+  -p 8989:8989 \
+  -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC \
+  -v /path/to/config:/config \
+  -v /path/to/tv:/tv \
+  -v /path/to/downloads:/downloads \
+  --restart unless-stopped \
+  ghcr.io/doommius/sonarr-multilang:latest
+```
+
+If you use a copy of an existing config, keep the container paths for your media and downloads the same as before. Each build also has a tag with its short commit hash, if you want to stay on one version.
+
+### Related Sonarr issues
+
+[#4551](https://github.com/Sonarr/Sonarr/issues/4551), [#312](https://github.com/Sonarr/Sonarr/issues/312), [#1063](https://github.com/Sonarr/Sonarr/issues/1063) and [#9017](https://github.com/Sonarr/Sonarr/issues/9017).
+
+Report problems with this fork in [its own issues](https://github.com/doommius/Sonarr/issues), not to the Sonarr team. The original Sonarr README follows.
+
+---
+
 # <img width="24px" src="./Logo/256.png" alt="Sonarr"></img> Sonarr
 
 [![Translated](https://translate.servarr.com/widget/servarr/sonarr/svg-badge.svg)](https://translate.servarr.com/engage/servarr/)

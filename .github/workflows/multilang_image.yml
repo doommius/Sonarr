@@ -1,0 +1,56 @@
+name: Multilang Docker Image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - multilang
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/doommius/sonarr-multilang
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    if: github.repository == 'doommius/Sonarr' && github.ref_name == 'multilang'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set image tag
+        run: echo "TAG=$(git rev-parse --short=9 HEAD)" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: |
+          docker build --platform linux/amd64 \
+            -f distribution/multilang/Dockerfile \
+            --build-arg PACKAGE_VERSION="$TAG" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
+
+      - name: Check that it starts
+        run: |
+          docker run -d --name sonarr -p 8989:8989 "$IMAGE:$TAG"
+          for _ in $(seq 30); do
+            if curl -fsS http://localhost:8989/ping; then
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs sonarr
+          exit 1
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push image
+        run: |
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"

@@ -1,0 +1,8 @@
+.git
+node_modules
+_output*
+_tests*
+_temp*
+**/TestResults
+src/**/bin
+src/**/obj
